@@ -48,9 +48,8 @@
 .logo-icon {
     width: 40px;
     height: 40px;
-    background: var(--bg-add-btn);
-    transform: rotate(45deg);
-    border-radius: 6px;
+    border-radius: 8px;
+    object-fit: cover;
     box-shadow: 0 0 20px var(--shadow-glow);
 }
 

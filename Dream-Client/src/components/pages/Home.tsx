@@ -73,7 +73,7 @@ function Home() {
             <header className="header">
                 <div className="header-left">
                     <div className="logo">
-                        <div className="logo-icon"></div>
+                        <img src="/android-chrome-192x192.png" alt="" className="logo-icon" width={40} height={40} />
                         <div className="logo-text">
                             <div className="logo-title">DREAMGAME</div>
                             <div className="logo-version">VERSION 1.0.1</div>

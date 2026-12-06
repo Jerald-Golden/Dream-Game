@@ -48,6 +48,7 @@ export default function Login() {
         <div className="login-container">
             <div className="login-card">
                 <div className="login-header">
+                    <img src="/android-chrome-192x192.png" alt="" className="login-logo" width={72} height={72} />
                     <h1>DreamGame</h1>
                     <p>{isSignUp ? "Create your account" : "Welcome back, Traveler"}</p>
                 </div>
