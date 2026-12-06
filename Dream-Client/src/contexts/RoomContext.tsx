@@ -3,6 +3,7 @@ import { useParams, useNavigate } from "react-router-dom";
 import { io, Socket } from "socket.io-client";
 import { useAuth } from "./AuthContext";
 import { PlayerState, RoomContextType } from "../features/games/among-us/multiplayer/types";
+import { getServerUrl } from "../utils/serverUrl";
 
 const RoomContext = createContext<RoomContextType | undefined>(undefined);
 
@@ -15,7 +16,7 @@ export const useRoom = () => {
 };
 
 export const RoomProvider = ({ children }: { children: ReactNode }) => {
-    const socketUrl = `${import.meta.env.VITE_DREAMSERVER_URL}/room`;
+    const socketUrl = `${getServerUrl()}/room`;
     // We expect the URL to be /room/:roomName
     const { roomName } = useParams<{ roomName: string }>();
     const { user, session } = useAuth();

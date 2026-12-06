@@ -2,6 +2,7 @@ import { createContext, useContext, useEffect, useState, ReactNode, useMemo } fr
 import { useAuth } from "./AuthContext";
 import { io, Socket } from "socket.io-client";
 import { Lobby, Room, LobbyPlayer, RoomPlayer } from "../types/socketTypes";
+import { getServerUrl } from "../utils/serverUrl";
 
 interface SocketContextType {
     lobbies: Lobby[];
@@ -25,8 +26,7 @@ const SocketContext = createContext<SocketContextType>({
 
 export const SocketProvider = ({ children }: { children: ReactNode }) => {
     const { session } = useAuth();
-    // Determine Socket URL. If VITE_DREAMSERVER_URL is not set (because of restricted env access), fallback to localhost
-    const socketUrl = `${import.meta.env.VITE_DREAMSERVER_URL}/api`;
+    const socketUrl = `${getServerUrl()}/api`;
     const [socket, setSocket] = useState<Socket | null>(null);
     const [lobbies, setLobbies] = useState<Lobby[]>([]);
     const [rooms, setRooms] = useState<Room[]>([]);

@@ -12,14 +12,17 @@ npm install
 cp .env.example .env
 
 # Start development server
-npm start
+npm run dev
 ```
 
 The server will start on `http://localhost:2567`
 
+Requires PostgreSQL — set `DATABASE_URL` and `JWT_SECRET` in `.env` (see `.env.example`).
+
 ## 📦 Scripts
 
-- `npm start` - Start development server with watch mode (auto-restart on save!)
+- `npm run dev` - Start development server with watch mode (auto-restart on save!)
+- `npm start` - Run production build (`node build/index.js`)
 - `npm run build` - Build TypeScript to JavaScript (compiling magic 🔮)
 - `npm run format` - Format code with Prettier (make it pretty!)
 - `npm test` - Run tests (placeholder for now... I'll write them eventually, I promise 😅)

@@ -1,11 +1,10 @@
 import React, { createContext, useContext, useEffect, useState } from "react";
-import { User, Session } from "@supabase/supabase-js";
-
-const SERVER_URL = import.meta.env.VITE_DREAMSERVER_URL;
+import type { AuthSession, AuthUser } from "../types/auth";
+import { getServerUrl } from "../utils/serverUrl";
 
 interface AuthContextType {
-    user: User | null;
-    session: Session | null;
+    user: AuthUser | null;
+    session: AuthSession | null;
     loading: boolean;
     signInWithEmail: (email: string, password: string) => Promise<void>;
     signUpWithEmail: (email: string, password: string, name: string) => Promise<void>;
@@ -28,9 +27,10 @@ interface AuthProviderProps {
 }
 
 export function AuthProvider({ children }: AuthProviderProps) {
-    const [user, setUser] = useState<User | null>(null);
-    const [session, setSession] = useState<Session | null>(null);
+    const [user, setUser] = useState<AuthUser | null>(null);
+    const [session, setSession] = useState<AuthSession | null>(null);
     const [loading, setLoading] = useState(true);
+    const serverUrl = getServerUrl();
 
     useEffect(() => {
         const checkSession = async () => {
@@ -41,7 +41,7 @@ export function AuthProvider({ children }: AuthProviderProps) {
             }
 
             try {
-                const res = await fetch(`${SERVER_URL}/auth/me`, {
+                const res = await fetch(`${serverUrl}/auth/me`, {
                     headers: {
                         Authorization: `Bearer ${token}`,
                     },
@@ -51,7 +51,7 @@ export function AuthProvider({ children }: AuthProviderProps) {
                     const data = await res.json();
                     if (data.user) {
                         setUser(data.user);
-                        setSession({ access_token: token, user: data.user } as Session);
+                        setSession({ access_token: token, user: data.user });
                     } else {
                         throw new Error("Invalid session");
                     }
@@ -69,10 +69,10 @@ export function AuthProvider({ children }: AuthProviderProps) {
         };
 
         checkSession();
-    }, []);
+    }, [serverUrl]);
 
     const signInWithEmail = async (email: string, password: string) => {
-        const res = await fetch(`${SERVER_URL}/auth/login`, {
+        const res = await fetch(`${serverUrl}/auth/login`, {
             method: "POST",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({ email, password }),
@@ -89,7 +89,7 @@ export function AuthProvider({ children }: AuthProviderProps) {
     };
 
     const signUpWithEmail = async (email: string, password: string, name: string) => {
-        const res = await fetch(`${SERVER_URL}/auth/signup`, {
+        const res = await fetch(`${serverUrl}/auth/signup`, {
             method: "POST",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({ email, password, name }),
@@ -109,7 +109,7 @@ export function AuthProvider({ children }: AuthProviderProps) {
         const token = localStorage.getItem("dream_access_token");
         if (token) {
             try {
-                await fetch(`${SERVER_URL}/auth/logout`, {
+                await fetch(`${serverUrl}/auth/logout`, {
                     method: "POST",
                     headers: {
                         Authorization: `Bearer ${token}`,
@@ -126,9 +126,31 @@ export function AuthProvider({ children }: AuthProviderProps) {
     };
 
     const updateProfile = async (data: { full_name?: string }) => {
-        // Not implemented on server yet, can add endpoint later.
-        console.warn("updateProfile: Not implemented on server side yet.");
-        // For now, minimal support or error
+        const token = localStorage.getItem("dream_access_token");
+        if (!token) {
+            throw new Error("Not signed in");
+        }
+
+        const res = await fetch(`${serverUrl}/auth/profile`, {
+            method: "PATCH",
+            headers: {
+                "Content-Type": "application/json",
+                Authorization: `Bearer ${token}`,
+            },
+            body: JSON.stringify(data),
+        });
+
+        const body = await res.json();
+        if (!res.ok) {
+            throw new Error(body.error || "Failed to update profile");
+        }
+
+        if (body.user) {
+            setUser(body.user);
+            setSession((prev) =>
+                prev ? { ...prev, user: body.user } : { access_token: token, user: body.user },
+            );
+        }
     };
 
     const value = {

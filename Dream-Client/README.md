@@ -90,9 +90,8 @@ src/
 See `.env.example` for required environment variables:
 
 ```env
+# Leave unset in local dev when using root `npm run dev` (Vite proxies to the server)
 VITE_DREAMSERVER_URL=https://dream-game.onrender.com
-VITE_SUPABASE_URL=your-supabase-project-url
-VITE_SUPABASE_ANON_KEY=your-supabase-anon-key
 ```
 
 ### TypeScript Path Aliases

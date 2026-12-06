@@ -34,9 +34,6 @@ export default function Login() {
             if (isSignUp) {
                 if (!fullName.trim()) throw new Error("Please enter your name");
                 await signUpWithEmail(email, password, fullName);
-                // For Supabase, usually you need to confirm email or it auto-logs in. 
-                // Assuming auto-login or message to check email.
-                // But for this project likely auto-login.
             } else {
                 await signInWithEmail(email, password);
             }

@@ -118,54 +118,59 @@ Before you dive in, make sure you have:
    cd Dream-Game
    ```
 
-2. **Install Client Dependencies**
+2. **Install dependencies**
 
    ```bash
-   cd Dream-Game
    npm install
+   npm install --prefix Dream-Server
+   npm install --prefix Dream-Client
    ```
 
-3. **Install Server Dependencies**
+   Or only the packages you need:
 
    ```bash
-   cd ../Dream-Server
-   npm install
+   npm install --prefix Dream-Server
+   npm install --prefix Dream-Client
    ```
 
-4. **Set up Environment Variables**
+3. **Set up environment variables**
 
    Copy the `.env.example` files and configure them:
 
    ```bash
-   # In Dream-Game directory
-   cp .env.example .env
-
-   # In Dream-Server directory
-   cd ../Dream-Server
-   cp .env.example .env
+   cp Dream-Client/.env.example Dream-Client/.env
+   cp Dream-Server/.env.example Dream-Server/.env
    ```
 
-   Edit the `.env` files with your configuration.
+   Edit `Dream-Server/.env` with your PostgreSQL `DATABASE_URL` and `JWT_SECRET`.  
+   For local dev, leave `VITE_DREAMSERVER_URL` unset in the client — Vite proxies API and WebSocket traffic to the server.
 
-5. **Start the Development Servers**
-
-   Time to fire up this bad boy! You'll need TWO terminals (I know, multitasking is hard).
-
-   **Terminal 1 - Start the Server:**
+4. **Start client and server together**
 
    ```bash
-   cd Dream-Server
-   npm start
-   ```
-
-   **Terminal 2 - Start the Client:**
-
-   ```bash
-   cd Dream-Game
    npm run dev
    ```
 
-6. **Open your browser**
+   Or run them separately:
+
+   ```bash
+   npm run dev:server
+   npm run dev:client
+   ```
+
+   **Legacy (two terminals):**
+
+   ```bash
+   cd Dream-Server
+   npm run dev
+   ```
+
+   ```bash
+   cd Dream-Client
+   npm run dev
+   ```
+
+5. **Open your browser**
 
    Navigate to `http://localhost:3000` and pray everything works! 🤞
 
@@ -281,9 +286,10 @@ Build artifacts are located in `Dream-Game/dist-electron/` and `Dream-Game/out/`
 
 ## �🔐 Environment Variables
 
-### Client (`Dream-Game/.env`)
+### Client (`Dream-Client/.env`)
 
 ```env
+# Optional in dev (Vite proxy). Required when the client is hosted separately.
 VITE_DREAMSERVER_URL=https://dream-game.onrender.com
 ```
 
@@ -292,9 +298,10 @@ VITE_DREAMSERVER_URL=https://dream-game.onrender.com
 ```env
 PORT=2567
 NODE_ENV=production
-ALLOWED_ORIGINS=https://dream-games.netlify.app
-VITE_SUPABASE_URL=your-supabase-project-url
-VITE_SUPABASE_ANON_KEY=your-supabase-anon-key
+ALLOWED_ORIGINS=https://your-client-url
+DATABASE_URL=postgresql://...
+DATABASE_SSL=true
+JWT_SECRET=your-long-random-secret
 ```
 
 See `.env.example` files in each directory for complete configuration options.

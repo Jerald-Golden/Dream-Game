@@ -3,6 +3,7 @@ import { useNavigate, useParams } from "react-router-dom";
 import { io, Socket } from "socket.io-client";
 import { useAuth } from "./AuthContext";
 import { Lobby, LobbyPlayer } from "../types/socketTypes";
+import { getServerUrl } from "../utils/serverUrl";
 
 interface LobbyChatMessage {
     from: string;
@@ -62,8 +63,7 @@ const LobbyContext = createContext<LobbyContextType>({
 });
 
 export const LobbyProvider = ({ children }: { children: ReactNode }) => {
-    // Determine Socket URL. If VITE_DREAMSERVER_URL is not set, fallback.
-    const socketUrl = `${import.meta.env.VITE_DREAMSERVER_URL}/lobby`;
+    const socketUrl = `${getServerUrl()}/lobby`;
     const navigate = useNavigate();
     const { user, session } = useAuth();
     const { lobbyName: lobbyNameInUrl } = useParams();

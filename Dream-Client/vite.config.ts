@@ -12,6 +12,17 @@ export default defineConfig({
     server: {
         port: 3000,
         open: true,
+        proxy: {
+            "/auth": {
+                target: "http://localhost:2567",
+                changeOrigin: true,
+            },
+            "/socket.io": {
+                target: "http://localhost:2567",
+                ws: true,
+                changeOrigin: true,
+            },
+        },
     },
     build: {
         outDir: "dist",

@@ -12,8 +12,8 @@ import {
     LobbyPlayer,
 } from "./lobbies";
 import { rooms, createRoom, getRooms, getRoom, getRoomPlayers } from "./rooms";
-import authRouter from "./auth";
-import { supabase } from "./supabase";
+import authRouter, { authenticateToken } from "./auth";
+import { initDb } from "./db";
 
 const app = express();
 const httpServer = createServer(app);
@@ -47,16 +47,13 @@ const authMiddleware = async (socket: Socket, next: (err?: any) => void) => {
         return next(new Error("Authentication required"));
     }
 
-    const {
-        data: { user },
-        error,
-    } = await supabase.auth.getUser(token);
+    const user = await authenticateToken(token);
 
-    if (error || !user) {
+    if (!user) {
         return next(new Error("Invalid token"));
     }
 
-    (socket as any).user = user; // Attach user to socket
+    (socket as any).user = user;
     next();
 };
 
@@ -501,6 +498,14 @@ roomNamespace.on("connection", (socket: Socket) => {
     });
 });
 
-httpServer.listen(PORT, () => {
-    console.log(`Game-Server listening on port ${PORT}`);
+async function start() {
+    await initDb();
+    httpServer.listen(PORT, () => {
+        console.log(`Game-Server listening on port ${PORT}`);
+    });
+}
+
+start().catch((err) => {
+    console.error("Failed to start server:", err);
+    process.exit(1);
 });
